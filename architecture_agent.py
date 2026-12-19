@@ -5,6 +5,7 @@ import os
 import base64
 from claude_agent_sdk import ToolUseBlock
 from claude_agent_sdk import AgentDefinition
+from claude_agent_sdk import PermissionResultDeny
 
 from claude_agent_sdk import (
     ClaudeAgentOptions,
@@ -20,6 +21,7 @@ async def main(prompt: str | None = None):
     ).decode("ascii")
     options = ClaudeAgentOptions(
         model="claude-sonnet-5-5",
+        can_use_tool=handle_tool_approval,
         system_prompt=(
             "You are the Engineering Intelligence Coordinator Agent. "
 
@@ -135,6 +137,13 @@ async def main(prompt: str | None = None):
                 final_result = message.result
     return final_result
 
+async def handle_tool_approval(tool_name, input_data, context):
+
+    print("Approval requested for:", tool_name)
+
+    return PermissionResultDeny(
+        message="Operation requires human approval."
+    )
 
 if __name__ == "__main__":
     asyncio.run(main())
