@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-
+from claude_agent_sdk import ResultError
 from architecture_agent import main as run_agent
 
 app = FastAPI(title="Engineering Intelligence Agent API")
@@ -25,8 +25,15 @@ async def review(request: ReviewRequest):
 
     except HTTPException:
         raise
-    except Exception:
+
+    except ResultError as e:
         raise HTTPException(
             status_code=502,
-            detail="Agent execution failed"
-        )
+            detail="Agent execution failed or reached its execution limit"
+        ) from e
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=502,
+            detail="Unexpected agent execution failure"
+        ) from e

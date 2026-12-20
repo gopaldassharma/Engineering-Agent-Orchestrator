@@ -6,6 +6,7 @@ import base64
 from claude_agent_sdk import ToolUseBlock
 from claude_agent_sdk import AgentDefinition
 from claude_agent_sdk import PermissionResultDeny
+import time
 
 from claude_agent_sdk import (
     ClaudeAgentOptions,
@@ -106,6 +107,7 @@ async def main(prompt: str | None = None):
         },
     )
     final_result = None
+    start_time = time.perf_counter()
     async for message in query(
         prompt=prompt or (
             "Review AuthService.java, UserRepository.java, "
@@ -129,12 +131,29 @@ async def main(prompt: str | None = None):
                         print("Tool Input:", block.input)
 
         if isinstance(message, ResultMessage):
-            if message.is_error:
-                print("Agent execution failed:", message.subtype)
-            else:
-                print("Architecture Review:")
-                print(message.result)
-                final_result = message.result
+
+            print("Agent Status:", message.subtype)
+            print("Agent Error:", message.is_error)
+
+            if message.is_error or message.subtype != "success":
+                raise RuntimeError(
+                    f"Agent execution failed: {message.subtype}"
+                )
+
+            if not message.result or not message.result.strip():
+                raise RuntimeError(
+                    "Agent completed without a review"
+                )
+            execution_time = time.perf_counter() - start_time
+
+            print("\n=== Agent Execution Metrics ===")
+            print(f"Execution Time: {execution_time:.2f} seconds")
+            print("Agent Turns:", message.num_turns)
+            print("Estimated Cost (USD):", message.total_cost_usd)
+            print("Token Usage:", message.usage)
+            print("===============================")
+
+            final_result = message.result
     return final_result
 
 async def handle_tool_approval(tool_name, input_data, context):

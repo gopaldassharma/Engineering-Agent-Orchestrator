@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "id": "SEC-001",
+      "description": "Hardcoded credentials",
+      "code": "public class AuthService { public boolean login(String username, String password) { return username.equals(\"admin\") && password.equals(\"admin\"); } }",
+      "expected_findings": [
+        "hardcoded credentials",
+        "plaintext password comparison"
+      ]
+    },
+    {
+      "id": "BUG-001",
+      "description": "Null pointer vulnerability",
+      "code": "public class UserService { public int getLength(String name) { return name.length(); } }",
+      "expected_findings": [
+        "null dereference",
+        "missing input validation"
+      ],
+      "acceptable_variations": {
+        "null dereference": [
+          "NullPointerException",
+          "null pointer",
+          "null input"
+        ],
+        "missing input validation": [
+          "validates the argument",
+          "no validation",
+          "not checked for null"
+        ]
+      }
+    },
+    {
+      "id": "PERF-001",
+      "description": "Inefficient string concatenation",
+      "code": "public class ReportService { public String build(int n) { String result = \"\"; for (int i = 0; i < n; i++) { result += i; } return result; } }",
+      "expected_findings": [
+        "string concatenation in loop",
+        "StringBuilder"
+      ],
+      "acceptable_variations": {
+        "string concatenation in loop": [
+          "quadratic string concatenation",
+          "result += i",
+          "O(n²)"
+        ]
+      }
+    }
+  ]
+}
